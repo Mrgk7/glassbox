@@ -1,0 +1,131 @@
+<Window x:Class="GlassBox.Views.FolderTileWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Width="136" Height="154"
+        WindowStyle="None"
+        AllowsTransparency="True"
+        Background="Transparent"
+        ShowInTaskbar="False"
+        ResizeMode="NoResize"
+        AllowDrop="True"
+        DragOver="Window_DragOver"
+        DragLeave="Window_DragLeave"
+        Drop="Window_Drop">
+
+    <Window.ContextMenu>
+        <ContextMenu>
+            <MenuItem Header="Open App Drawer" Click="MenuOpenDrawer_Click"/>
+            <MenuItem Header="Open Folder in Explorer" Click="MenuOpenFolder_Click"/>
+            <Separator/>
+            <MenuItem Header="Size">
+                <MenuItem Header="Small (112 × 128)" Tag="112,128" Click="MenuSetSize_Click"/>
+                <MenuItem Header="Default (136 × 154)" Tag="136,154" Click="MenuSetSize_Click"/>
+                <MenuItem Header="Wide (208 × 132)" Tag="208,132" Click="MenuSetSize_Click"/>
+                <MenuItem Header="Large (180 × 198)" Tag="180,198" Click="MenuSetSize_Click"/>
+            </MenuItem>
+            <MenuItem Header="Shape">
+                <MenuItem Header="Sharp (6px)" Tag="6" Click="MenuSetShape_Click"/>
+                <MenuItem Header="Soft Square (12px)" Tag="12" Click="MenuSetShape_Click"/>
+                <MenuItem Header="Rounded (22px)" Tag="22" Click="MenuSetShape_Click"/>
+                <MenuItem Header="Pill (34px)" Tag="34" Click="MenuSetShape_Click"/>
+            </MenuItem>
+            <Separator/>
+            <MenuItem Header="Settings..." Click="MenuSettings_Click"/>
+            <MenuItem x:Name="LockMenuItem" Header="Lock Layout" Click="MenuToggleLock_Click"/>
+        </ContextMenu>
+    </Window.ContextMenu>
+
+    <Border x:Name="GlassRoot"
+            CornerRadius="22"
+            BorderThickness="1"
+            BorderBrush="#42FFFFFF"
+            Background="#4A141724"
+            Cursor="Hand"
+            MouseLeftButtonDown="Tile_MouseLeftButtonDown"
+            MouseMove="Tile_MouseMove"
+            MouseLeftButtonUp="Tile_MouseLeftButtonUp"
+            MouseEnter="Tile_MouseEnter"
+            MouseLeave="Tile_MouseLeave">
+        <Grid Margin="10">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*"/>
+            </Grid.RowDefinitions>
+
+            <!-- Subtle top accent bar -->
+            <Border x:Name="AccentGlow"
+                    Height="3"
+                    Width="44"
+                    HorizontalAlignment="Center"
+                    VerticalAlignment="Top"
+                    Margin="0,-6,0,0"
+                    CornerRadius="2"
+                    Background="#7C8CFF"
+                    Opacity="0.85"/>
+
+            <!-- 3x3 Mini App Preview Box -->
+            <Grid Grid.Row="0" Margin="0,2,0,6">
+                <Border x:Name="InnerFolderGlass"
+                        Width="92" Height="92"
+                        CornerRadius="18"
+                        BorderThickness="1"
+                        BorderBrush="#2EFFFFFF"
+                        Background="#28FFFFFF"
+                        Padding="8"
+                        RenderTransformOrigin="0.5,0.5">
+                    <Border.RenderTransform>
+                        <ScaleTransform x:Name="InnerScale" ScaleX="1" ScaleY="1"/>
+                    </Border.RenderTransform>
+                    <UniformGrid x:Name="MiniIconsGrid" Rows="3" Columns="3"/>
+                </Border>
+
+                <!-- Item Count Pill Badge -->
+                <Border x:Name="CountBadge"
+                        HorizontalAlignment="Right"
+                        VerticalAlignment="Top"
+                        Margin="0,-4,-2,0"
+                        CornerRadius="10"
+                        Padding="6,1.5"
+                        BorderThickness="1"
+                        BorderBrush="#40FFFFFF"
+                        Background="#D91E2235">
+                    <TextBlock x:Name="CountText"
+                               Text="0"
+                               Foreground="#F8FAFC"
+                               FontSize="10.5"
+                               FontWeight="SemiBold"/>
+                </Border>
+            </Grid>
+
+            <!-- Folder Title -->
+            <TextBlock x:Name="TitleText"
+                       Grid.Row="1"
+                       Text="Category"
+                       Foreground="#F8FAFC"
+                       FontFamily="Segoe UI Variable Text, Segoe UI"
+                       FontSize="12"
+                       FontWeight="SemiBold"
+                       TextAlignment="Center"
+                       TextTrimming="CharacterEllipsis"
+                       VerticalAlignment="Center"
+                       Margin="2,0"/>
+
+            <!-- Subtle bottom-right resize grip (shown when unlocked & hovered) -->
+            <Border x:Name="ResizeGrip"
+                    Grid.RowSpan="2"
+                    Width="16" Height="16"
+                    HorizontalAlignment="Right"
+                    VerticalAlignment="Bottom"
+                    Margin="0,0,-4,-4"
+                    Background="Transparent"
+                    Cursor="SizeNWSE"
+                    Opacity="0"
+                    ToolTip="Drag to resize"
+                    MouseLeftButtonDown="ResizeGrip_MouseLeftButtonDown"
+                    MouseMove="ResizeGrip_MouseMove"
+                    MouseLeftButtonUp="ResizeGrip_MouseLeftButtonUp">
+                <TextBlock Text="◢" Foreground="#88FFFFFF" FontSize="9" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,2,2"/>
+            </Border>
+        </Grid>
+    </Border>
+</Window>

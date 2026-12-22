@@ -1,0 +1,78 @@
+<Window x:Class="GlassBox.Views.ClockWidgetWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Width="340" Height="128"
+        WindowStyle="None"
+        AllowsTransparency="True"
+        Background="Transparent"
+        ShowInTaskbar="False"
+        ResizeMode="NoResize">
+
+    <Window.ContextMenu>
+        <ContextMenu>
+            <MenuItem Header="Settings..." Click="MenuSettings_Click"/>
+            <MenuItem x:Name="LockMenuItem" Header="Lock Layout" Click="MenuToggleLock_Click"/>
+        </ContextMenu>
+    </Window.ContextMenu>
+
+    <Border x:Name="GlassRoot"
+            CornerRadius="22"
+            BorderThickness="1"
+            BorderBrush="#42FFFFFF"
+            Background="#52141724"
+            Padding="20,16"
+            MouseLeftButtonDown="Widget_MouseLeftButtonDown"
+            MouseMove="Widget_MouseMove"
+            MouseLeftButtonUp="Widget_MouseLeftButtonUp">
+        <Grid>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*"/>
+                <RowDefinition Height="Auto"/>
+            </Grid.RowDefinitions>
+
+            <DockPanel Grid.Row="0">
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                    <Ellipse x:Name="GreetingDot" Width="6" Height="6" Fill="#60A5FA" Margin="0,0,7,0" VerticalAlignment="Center"/>
+                    <TextBlock x:Name="GreetingText"
+                               Text="Good evening"
+                               Foreground="#A5B4FC"
+                               FontFamily="Segoe UI Variable Text, Segoe UI"
+                               FontSize="12"
+                               FontWeight="SemiBold"/>
+                </StackPanel>
+                <TextBlock x:Name="AmPmText"
+                           DockPanel.Dock="Right"
+                           HorizontalAlignment="Right"
+                           Text="PM"
+                           FontFamily="Segoe UI Variable Text, Segoe UI"
+                           Foreground="#94A3B8"
+                           FontSize="12"
+                           FontWeight="SemiBold"/>
+            </DockPanel>
+
+            <StackPanel Grid.Row="1" Orientation="Horizontal" VerticalAlignment="Center" Margin="0,2,0,0">
+                <TextBlock x:Name="TimeText"
+                           Text="09:36"
+                           Foreground="#F8FAFC"
+                           FontFamily="Segoe UI Variable Display, Segoe UI"
+                           FontSize="42"
+                           FontWeight="Bold"
+                           Margin="0,-4,6,0"/>
+                <TextBlock x:Name="SecondsText"
+                           Text="13"
+                           Foreground="#94A3B8"
+                           FontSize="16"
+                           FontWeight="SemiBold"
+                           VerticalAlignment="Bottom"
+                           Margin="0,0,0,7"/>
+            </StackPanel>
+
+            <TextBlock x:Name="DateText"
+                       Grid.Row="2"
+                       Text="Saturday, December 12"
+                       Foreground="#CBD5E1"
+                       FontSize="13"/>
+        </Grid>
+    </Border>
+</Window>

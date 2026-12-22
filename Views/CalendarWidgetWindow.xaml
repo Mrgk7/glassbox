@@ -1,0 +1,224 @@
+<Window x:Class="GlassBox.Views.CalendarWidgetWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Width="344" Height="512"
+        WindowStyle="None"
+        AllowsTransparency="True"
+        Background="Transparent"
+        ShowInTaskbar="False"
+        ResizeMode="NoResize">
+
+    <Window.ContextMenu>
+        <ContextMenu>
+            <MenuItem Header="Jump to Today" Click="TodayBtn_Click"/>
+            <MenuItem Header="Settings..." Click="MenuSettings_Click"/>
+            <MenuItem x:Name="LockMenuItem" Header="Lock Layout" Click="MenuToggleLock_Click"/>
+        </ContextMenu>
+    </Window.ContextMenu>
+
+    <Border x:Name="GlassRoot"
+            CornerRadius="20"
+            BorderThickness="1"
+            BorderBrush="#4EFFFFFF"
+            Background="#3C181E2A"
+            Padding="16"
+            MouseLeftButtonDown="Header_MouseLeftButtonDown"
+            MouseMove="Header_MouseMove"
+            MouseLeftButtonUp="Header_MouseLeftButtonUp">
+        <Grid>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*"/>
+                <RowDefinition Height="Auto"/>
+            </Grid.RowDefinitions>
+
+            <!-- Row 0: Month Header (Windows 11 Calendar flyout style) -->
+            <Grid Grid.Row="0" Margin="2,0,0,10" Background="Transparent">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+
+                <TextBlock x:Name="MonthTitle"
+                           Text="December 2026"
+                           Foreground="#F8FAFC"
+                           FontFamily="Segoe UI Variable Display, Segoe UI"
+                           FontSize="15.5"
+                           FontWeight="SemiBold"
+                           VerticalAlignment="Center"/>
+
+                <Button Grid.Column="1" Content="‹" Click="PrevMonth_Click"
+                        Width="28" Height="26" Margin="0,0,3,0"
+                        Foreground="#E2E8F0" Background="#1CFFFFFF" BorderThickness="0" FontSize="15" Cursor="Hand">
+                    <Button.Resources><Style TargetType="Border"><Setter Property="CornerRadius" Value="7"/></Style></Button.Resources>
+                </Button>
+                <Button Grid.Column="2" Content="Today" Click="TodayBtn_Click"
+                        Height="26" Padding="9,0" Margin="0,0,3,0"
+                        Foreground="#E2E8F0" Background="#1CFFFFFF" BorderThickness="0" FontSize="11" FontWeight="SemiBold"
+                        FontFamily="Segoe UI Variable Text, Segoe UI" Cursor="Hand">
+                    <Button.Resources><Style TargetType="Border"><Setter Property="CornerRadius" Value="7"/></Style></Button.Resources>
+                </Button>
+                <Button Grid.Column="3" Content="›" Click="NextMonth_Click"
+                        Width="28" Height="26"
+                        Foreground="#E2E8F0" Background="#1CFFFFFF" BorderThickness="0" FontSize="15" Cursor="Hand">
+                    <Button.Resources><Style TargetType="Border"><Setter Property="CornerRadius" Value="7"/></Style></Button.Resources>
+                </Button>
+            </Grid>
+
+            <!-- Row 1: Weekday Labels -->
+            <UniformGrid x:Name="WeekdayRow" Grid.Row="1" Columns="7" Margin="0,0,0,4">
+                <TextBlock Text="Mo" Foreground="#B0BCCB" FontFamily="Segoe UI Variable Text, Segoe UI" FontSize="11" FontWeight="SemiBold" TextAlignment="Center"/>
+                <TextBlock Text="Tu" Foreground="#B0BCCB" FontFamily="Segoe UI Variable Text, Segoe UI" FontSize="11" FontWeight="SemiBold" TextAlignment="Center"/>
+                <TextBlock Text="We" Foreground="#B0BCCB" FontFamily="Segoe UI Variable Text, Segoe UI" FontSize="11" FontWeight="SemiBold" TextAlignment="Center"/>
+                <TextBlock Text="Th" Foreground="#B0BCCB" FontFamily="Segoe UI Variable Text, Segoe UI" FontSize="11" FontWeight="SemiBold" TextAlignment="Center"/>
+                <TextBlock Text="Fr" Foreground="#B0BCCB" FontFamily="Segoe UI Variable Text, Segoe UI" FontSize="11" FontWeight="SemiBold" TextAlignment="Center"/>
+                <TextBlock Text="Sa" Foreground="#B0BCCB" FontFamily="Segoe UI Variable Text, Segoe UI" FontSize="11" FontWeight="SemiBold" TextAlignment="Center"/>
+                <TextBlock Text="Su" Foreground="#B0BCCB" FontFamily="Segoe UI Variable Text, Segoe UI" FontSize="11" FontWeight="SemiBold" TextAlignment="Center"/>
+            </UniformGrid>
+
+            <!-- Row 2: Days Grid (42 cells) -->
+            <UniformGrid x:Name="DaysGrid" Grid.Row="2" Columns="7" Rows="6" Height="186"/>
+
+            <!-- Row 3: Subtle Divider -->
+            <Border x:Name="DividerLine" Grid.Row="3" Height="1" Background="#24FFFFFF" Margin="0,10,0,10"/>
+
+            <!-- Row 4: Clean Agenda / Notes list (Windows 11 Fluent card style) -->
+            <Grid Grid.Row="4">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                </Grid.RowDefinitions>
+
+                <TextBlock x:Name="SelectedDayHeader"
+                           Grid.Row="0"
+                           Text="Dec 20 — Agenda &amp; Notes"
+                           Foreground="#E2E8F0"
+                           FontFamily="Segoe UI Variable Text, Segoe UI"
+                           FontSize="12"
+                           FontWeight="SemiBold"
+                           Margin="2,0,0,7"/>
+
+                <Grid Grid.Row="1" Margin="0,0,0,6">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <Border x:Name="NoteInputBorder" CornerRadius="9" BorderThickness="1" BorderBrush="#2EFFFFFF" Background="#1AFFFFFF" Padding="9,5">
+                        <Grid>
+                            <TextBlock x:Name="NotePlaceholder"
+                                       Text="Add task or note..."
+                                       Foreground="#94A3B8"
+                                       FontFamily="Segoe UI Variable Text, Segoe UI"
+                                       FontSize="11.5"
+                                       IsHitTestVisible="False"
+                                       VerticalAlignment="Center"/>
+                            <TextBox x:Name="NewNoteBox"
+                                     Background="Transparent"
+                                     Foreground="#F8FAFC"
+                                     CaretBrush="#F8FAFC"
+                                     FontFamily="Segoe UI Variable Text, Segoe UI"
+                                     BorderThickness="0"
+                                     FontSize="11.5"
+                                     TextChanged="NewNoteBox_TextChanged"
+                                     KeyDown="NewNoteBox_KeyDown"/>
+                        </Grid>
+                    </Border>
+                    <Button x:Name="AddNoteBtn" Grid.Column="1" Content="+" Click="AddNote_Click"
+                            Width="28" Height="28" Margin="6,0,0,0"
+                            Foreground="#FFFFFF" Background="#60A5FA" BorderThickness="0" FontSize="14" FontWeight="SemiBold" Cursor="Hand">
+                        <Button.Resources><Style TargetType="Border"><Setter Property="CornerRadius" Value="8"/></Style></Button.Resources>
+                    </Button>
+                </Grid>
+
+                <ScrollViewer Grid.Row="2" VerticalScrollBarVisibility="Auto">
+                    <StackPanel x:Name="NotesPanel"/>
+                </ScrollViewer>
+            </Grid>
+
+            <!-- Row 5: Clean Windows 11 Focus Timer & OmniStudy Bridge -->
+            <Border x:Name="TimerCard" Grid.Row="5" Margin="0,10,0,0"
+                    CornerRadius="12"
+                    BorderThickness="1"
+                    BorderBrush="#2CFFFFFF"
+                    Background="#18FFFFFF"
+                    Padding="10,8">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+                    <DockPanel Grid.Row="0" LastChildFill="False">
+                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                            <Button Content="−" Click="TimerMinus_Click" ToolTip="Minus 1 min"
+                                    Width="22" Height="22" Margin="0,0,5,0"
+                                    Foreground="#E2E8F0" Background="#1CFFFFFF" BorderThickness="0" FontSize="13" FontWeight="SemiBold" Cursor="Hand">
+                                <Button.Resources><Style TargetType="Border"><Setter Property="CornerRadius" Value="6"/></Style></Button.Resources>
+                            </Button>
+                            <TextBlock x:Name="TimerDisplay"
+                                       Text="25:00"
+                                       Foreground="#F8FAFC"
+                                       FontFamily="Segoe UI Variable Display, Segoe UI"
+                                       FontSize="15.5"
+                                       FontWeight="SemiBold"
+                                       VerticalAlignment="Center"
+                                       Margin="2,0"/>
+                            <Button Content="+" Click="TimerPlus_Click" ToolTip="Plus 1 min"
+                                    Width="22" Height="22" Margin="5,0,0,0"
+                                    Foreground="#E2E8F0" Background="#1CFFFFFF" BorderThickness="0" FontSize="13" FontWeight="SemiBold" Cursor="Hand">
+                                <Button.Resources><Style TargetType="Border"><Setter Property="CornerRadius" Value="6"/></Style></Button.Resources>
+                            </Button>
+                        </StackPanel>
+
+                        <StackPanel Orientation="Horizontal" DockPanel.Dock="Right" VerticalAlignment="Center">
+                            <Button x:Name="TimerToggleBtn" Content="Focus" Click="TimerToggle_Click"
+                                    Height="24" Padding="11,0" Margin="0,0,4,0"
+                                    Foreground="#FFFFFF" Background="#60A5FA" BorderThickness="0" FontSize="11" FontWeight="SemiBold"
+                                    FontFamily="Segoe UI Variable Text, Segoe UI" Cursor="Hand">
+                                <Button.Resources><Style TargetType="Border"><Setter Property="CornerRadius" Value="7"/></Style></Button.Resources>
+                            </Button>
+                            <Button Content="↺" Click="TimerReset_Click" ToolTip="Reset Timer"
+                                    Width="24" Height="24"
+                                    Foreground="#E2E8F0" Background="#1CFFFFFF" BorderThickness="0" FontSize="12" Cursor="Hand">
+                                <Button.Resources><Style TargetType="Border"><Setter Property="CornerRadius" Value="7"/></Style></Button.Resources>
+                            </Button>
+                        </StackPanel>
+                    </DockPanel>
+
+                    <Border Grid.Row="1" Height="2.5" CornerRadius="1.5" Background="#1FFFFFFF" Margin="0,7,0,6">
+                        <Border x:Name="TimerProgressFill" Height="2.5" CornerRadius="1.5" HorizontalAlignment="Left" Width="0" Background="#60A5FA"/>
+                    </Border>
+
+                    <DockPanel Grid.Row="2" LastChildFill="False">
+                        <TextBlock x:Name="TodayStudyText"
+                                   Text="Today: 0m studied"
+                                   Foreground="#94A3B8"
+                                   FontFamily="Segoe UI Variable Text, Segoe UI"
+                                   FontSize="10.5"
+                                   VerticalAlignment="Center"/>
+                        <Button x:Name="LaunchOmniBtn"
+                                DockPanel.Dock="Right"
+                                Content="Open OmniStudy ↗"
+                                Click="LaunchOmniStudy_Click"
+                                Height="21" Padding="8,0"
+                                Foreground="#E2E8F0"
+                                Background="#20FFFFFF"
+                                BorderThickness="0"
+                                FontFamily="Segoe UI Variable Text, Segoe UI"
+                                FontSize="10.5"
+                                FontWeight="SemiBold"
+                                Cursor="Hand">
+                            <Button.Resources><Style TargetType="Border"><Setter Property="CornerRadius" Value="6"/></Style></Button.Resources>
+                        </Button>
+                    </DockPanel>
+                </Grid>
+            </Border>
+        </Grid>
+    </Border>
+</Window>
